@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<title>Пион для тебя</title>
+<title>С Новым годом</title>
 <meta name="claude:search" content="Анимация розового пиона из букв: 3D цветок собирается из слов, раскрывается, поздравляет с Новым годом и рассыпается от ветра. Можно крутить пальцем и касаться. Сделана как мини-приложение для Telegram.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script>
 /* ====== ТУТ МОЖНО МЕНЯТЬ ТЕКСТ ====== */
-const WORD   = "для тебя ";                      // из этих букв сделан пион
-const TITLES = ["для тебя:", "с Новым годом"];
+const WORD   = "с новым годом ";                      // из этих букв сделан пион
+const TITLES = ["с Новым годом"];
 /* ==================================== */
 </script>
 <style>
@@ -202,7 +202,7 @@ size();addEventListener('resize',size);
 const SRC=`import math, random
 from flower import Screen, mix, ease, rotate
 
-WORD   = "для тебя "
+WORD   = "с новым годом "
 LAYERS = [8, 8, 9, 10, 10, 9, 7]
 
 def gather(letters, t):
@@ -248,7 +248,7 @@ const codeAt=t=>{let i=KEY.length-1;while(i&&KEY[i][0]>t)i--;const a=KEY[i],b=KE
 /* ---------- сценарий ---------- */
 const LOOP=21,tt=document.getElementById('title');let last='';
 const type=(s,a,b,t)=>s.slice(0,Math.round(clamp(Math.min((t-a)*13,(b-t)*26),0,s.length)));
-const titleAt=t=>{const s=t<9?type(TITLES[0],.3,8.9,t):type(TITLES[1],9.2,19.6,t);const c=(t*1.8%1)<.55||(t%LOOP)<1;const k=s+c;if(k!==last){last=k;tt.textContent=s;const i=document.createElement('i');i.style.opacity=c?1:0;tt.append(i)}};
+const titleAt=t=>{const s=type(TITLES[0],.3,19.6,t);const c=(t*1.8%1)<.55||(t%LOOP)<1;const k=s+c;if(k!==last){last=k;tt.textContent=s;const i=document.createElement('i');i.style.opacity=c?1:0;tt.append(i)}};
 const ptr={x:0,y:0,z:0,down:0},sh={x:0,y:0,t:-9};let spin=0,vel=0,now=0,prevT=0;
 const mv=(x,y)=>{ptr.x=x;ptr.y=y};
 addEventListener('pointerdown',e=>{ptr.down=1;ptr.lx=ptr.sx=e.clientX;ptr.sy=e.clientY;mv(e.clientX,e.clientY);buzz('light')});
