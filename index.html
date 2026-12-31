@@ -133,7 +133,7 @@ uniform sampler2D tex;uniform vec2 res,ctr;uniform float asm_,dis,T,ps,halo,R0,s
 varying vec4 C;varying float G;
 void main(){
  vec4 s=texture2D(tex,cell);float lum=max(s.r,max(s.g,s.b));
- vec2 p=vec2(cell.x,1.-cell.y)*res;vec3 col=s.rgb;float ln=step(-.5,gj)*vis;col=mix(col,clamp(col,vec3(.70,.50,.13),vec3(.90,.70,.24)),ln);lum=max(lum,ln);
+ vec2 p=vec2(cell.x,1.-cell.y)*res;vec3 col=s.rgb;float ln=step(-.5,gj)*vis;col=mix(col,clamp(col,vec3(.88,.68,.20),vec3(.96,.78,.27)),ln);lum=max(lum,ln);
  float k=clamp(asm_*1.7-rnd.x*.7,0.,1.);k=1.-pow(1.-k,3.);
  vec2 d=p-ctr;float an=(1.-k)*(2.2+2.*rnd.y),rr=1.+(1.-k)*(1.+7.*rnd.z);
  d=mat2(cos(an),-sin(an),sin(an),cos(an))*d*rr;p=ctr+d;
