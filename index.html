@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<title>С Новым годом</title>
+<title>Пион</title>
 <meta name="claude:search" content="Анимация розового пиона из букв: 3D цветок собирается из слов, раскрывается, поздравляет с Новым годом и рассыпается от ветра. Можно крутить пальцем и касаться. Сделана как мини-приложение для Telegram.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script>
 /* ====== ТУТ МОЖНО МЕНЯТЬ ТЕКСТ ====== */
 const WORD   = "с новым годом ";                      // из этих букв сделан пион
-const TITLES = ["с Новым годом"];
+const CENTER = " люблю тебя ";                  // одна строчка в серединке
+const TITLES = [""];
 /* ==================================== */
 </script>
 <style>
@@ -31,7 +32,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lines u{display:inline-block;width:2.6em;color:#5c4451;text-decoration:none}
 .k{color:#ff6fae}.n{color:#f2b56b}.f{color:#9fc3ff}.s{color:#a9d99a}
 </style></head><body>
-<canvas id="c"></canvas><div id="title"></div>
+<canvas id="c"></canvas><div id="title" hidden></div>
 <div id="code"><div id="bar"><b style="background:#e5484d"></b><b style="background:#e2a336"></b><b style="background:#3fb950"></b><span>peony.py</span></div><div id="win"><div id="lines"></div></div></div>
 <script>
 {
@@ -127,12 +128,12 @@ void main(){
  gl_FragColor=vec4(c,1.);}`;
 
 /* ---------- буквы-частицы ---------- */
-const PV=`precision highp float;attribute vec2 cell;attribute vec4 rnd;attribute float gi;
+const PV=`precision highp float;attribute vec2 cell;attribute vec4 rnd;attribute float gi,gj;uniform float vis;
 uniform sampler2D tex;uniform vec2 res,ctr;uniform float asm_,dis,T,ps,halo,R0,shock,mode;uniform vec3 ptr;uniform vec2 shp;
 varying vec4 C;varying float G;
 void main(){
  vec4 s=texture2D(tex,cell);float lum=max(s.r,max(s.g,s.b));
- vec2 p=vec2(cell.x,1.-cell.y)*res;vec3 col=s.rgb;
+ vec2 p=vec2(cell.x,1.-cell.y)*res;vec3 col=s.rgb;float ln=step(-.5,gj)*vis;col=mix(col,vec3(1.,.86,.30),ln);lum=max(lum,ln);
  float k=clamp(asm_*1.7-rnd.x*.7,0.,1.);k=1.-pow(1.-k,3.);
  vec2 d=p-ctr;float an=(1.-k)*(2.2+2.*rnd.y),rr=1.+(1.-k)*(1.+7.*rnd.z);
  d=mat2(cos(an),-sin(an),sin(an),cos(an))*d*rr;p=ctr+d;
@@ -151,7 +152,7 @@ void main(){
  q=p-shp;ds=length(q);f=exp(-pow((ds-shock*R0*2.6)/(R0*.16),2.))*(1.-shock)*step(.001,shock);
  p+=q/(ds+1.)*R0*.22*f;col+=vec3(.5,.35,.42)*f*step(.05,lum);
  al*=smoothstep(.02,.09,lum);
- C=vec4(col,al);G=gi;
+ C=vec4(col,al);G=ln>.5?gj:gi;
  gl_Position=al<.004?vec4(9.,9.,9.,1.):vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);
  gl_PointSize=mode>.5?ps*2.9:ps*(1.+.25*f);
 }`;
@@ -178,7 +179,7 @@ const VB=gl.createBuffer(),IB=gl.createBuffer(),CB=gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER,VB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vb),gl.STATIC_DRAW);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,IB);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ib),gl.STATIC_DRAW);
 
-const atlas=gl.createTexture(),CH=[...WORD];
+const atlas=gl.createTexture(),CH=[...WORD,...CENTER],NW=[...WORD].length,NC=[...CENTER].length;
 const drawAtlas=()=>{const z=64,a=document.createElement('canvas');a.width=z*CH.length;a.height=z;const x=a.getContext('2d');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`800 ${z*.86}px JB,monospace`;
  CH.forEach((c,i)=>{const X=i*z+z/2;if(c==='♥'){x.save();x.translate(X,z*.54);x.scale(z*.24,z*.24);x.beginPath();x.moveTo(0,1);x.bezierCurveTo(-2,-.4,-.9,-1.5,0,-.5);x.bezierCurveTo(.9,-1.5,2,-.4,0,1);x.fill();x.restore()}
   else if(c===' '){x.beginPath();x.arc(X,z/2,z*.09,0,7);x.fill()}else x.fillText(c,X,z*.5)});
@@ -191,7 +192,7 @@ const SSA=2;
 const size=()=>{dpr=Math.min(window.devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
  rad=Math.min(W*.47,H*.27);cy=H*.435;cw=Math.max(2.9,rad/57);const ch=cw*1.5;cols=Math.ceil(W/cw);rows=Math.ceil(H*.82/ch);
  seed=99;
- const d=[];cnt=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){d.push((c+.5)*cw/W,1-(r+.5)*ch/H,R(),R(),R(),R(),(c+r*4)%CH.length);cnt++}
+ const d=[],r0=Math.round((cy-rad*.045)/ch-.5),c0=Math.round(cols/2-NC/2);cnt=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){d.push((c+.5)*cw/W,1-(r+.5)*ch/H,R(),R(),R(),R(),(c+r*4)%NW,r===r0&&c>=c0&&c<c0+NC?NW+c-c0:-1);cnt++}
  gl.bindBuffer(gl.ARRAY_BUFFER,CB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);
  tex&&(gl.deleteTexture(tex),gl.deleteRenderbuffer(rb),gl.deleteFramebuffer(fbo));
  const tw=cols*SSA,th=Math.ceil(H/ch)*SSA;tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tw,th,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -273,11 +274,11 @@ const frame=(T)=>{now=T;const t=T%LOOP,dt=clamp(T-prevT,0,.05);prevT=T;
  gl.drawElements(gl.TRIANGLES,ib.length,gl.UNSIGNED_SHORT,0);
  // 2: буквы
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.027,.008,.02,1);gl.clear(16384);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
- gl.useProgram(PP.p);bind(CB,PP,7,[['cell',2],['rnd',4],['gi',1]]);const v=PP.u;
+ gl.useProgram(PP.p);bind(CB,PP,8,[['cell',2],['rnd',4],['gi',1],['gj',1]]);const v=PP.u;
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(v.tex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(v.atlas,1);gl.activeTexture(gl.TEXTURE0);
  gl.uniform2f(v.res,W,H);gl.uniform2f(v.ctr,W/2,cy);gl.uniform1f(v.asm_,asm_);gl.uniform1f(v.dis,dis);gl.uniform1f(v.T,t);
  gl.uniform1f(v.ps,cw*1.74*dpr);gl.uniform1f(v.R0,rad);gl.uniform1f(v.NG,CH.length);gl.uniform3f(v.ptr,ptr.x,ptr.y,ptr.z);gl.uniform2f(v.shp,sh.x,sh.y);const s=(T-sh.t)/.95;gl.uniform1f(v.shock,s>0&&s<1?s:0);
- gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(v.mode,1);gl.drawArrays(gl.POINTS,0,cnt);
+ gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(v.vis,ss(5.6,7,t));gl.uniform1f(v.mode,1);gl.drawArrays(gl.POINTS,0,cnt);
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(v.mode,0);gl.drawArrays(gl.POINTS,0,cnt);
  titleAt(t);codeAt(t)};
 window.__frame=frame;
