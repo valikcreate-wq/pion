@@ -43,6 +43,8 @@ document.head.append(S);
 const buzz=k=>{try{tg().HapticFeedback.impactOccurred(k)}catch(e){}};
 
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+if(!gl){const v=document.createElement('video');v.src='pion.mp4';v.muted=v.autoplay=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
+ v.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#070205';document.getElementById('code').remove();cv.replaceWith(v);v.play().catch(()=>{});throw new Error('no webgl, video instead')}
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
